@@ -1,82 +1,156 @@
-<html>
+        <!-- html) -->
+<!DOCTYPE html>
+<html lang="ru">
 <head>
-    <link href="style.css" rel="stylesheet">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Задание 4 - Анкета</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .nav-buttons {
+            margin-top: 30px;
+            text-align: center;
+            border-top: 1px solid #e0e0e0;
+            padding-top: 20px;
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        .nav-buttons a {
+            display: inline-block;
+            background-color: #eb4200;
+            color: white;
+            text-decoration: none;
+            padding: 10px 25px;
+            border-radius: 5px;
+            font-weight: bold;
+            transition: background-color 0.2s;
+        }
+        .nav-buttons a:hover {
+            background-color: #eb4200;
+        }
+    </style>
 </head>
 <body>
-    <?php 
-    // Получаем ошибки из cookies
-    $errors = [];
-    if (isset($_COOKIE['errors_array'])) {
-        $errors = json_decode($_COOKIE['errors_array'], true);
-    }
-    ?>
-    
-    <?php if (!empty($errors)): ?>
-        <div class="error-messages">
-            <?php foreach ($errors as $field => $message): ?>
-                <p style="color: red; margin: 5px 0;">❌ <?php echo $message; ?></p>
-            <?php endforeach; ?>
-        </div>
-    <?php endif; ?>
+    <div class="container">
+        <h1>Анкета</h1>
 
-    <form method="POST">
-        <label>ФИО: 
-            <input name="fio" value="<?php echo isset($_COOKIE['saved_fio']) ? htmlspecialchars($_COOKIE['saved_fio']) : ''; ?>"
-                   style="<?php echo isset($errors['fio']) ? 'border:2px solid red;' : ''; ?>">
-        </label>
-        
-        <label>Телефон: 
-            <input name="phone" value="<?php echo isset($_COOKIE['saved_phone']) ? htmlspecialchars($_COOKIE['saved_phone']) : ''; ?>"
-                   style="<?php echo isset($errors['phone']) ? 'border:2px solid red;' : ''; ?>">
-        </label>
-        
-        <label>Почта: 
-            <input name="email" value="<?php echo isset($_COOKIE['saved_email']) ? htmlspecialchars($_COOKIE['saved_email']) : ''; ?>"
-                   style="<?php echo isset($errors['email']) ? 'border:2px solid red;' : ''; ?>">
-        </label>
-        
-        <label>Дата рождения: 
-            <input name="brithDate" type="date" value="<?php echo isset($_COOKIE['saved_brithDate']) ? htmlspecialchars($_COOKIE['saved_brithDate']) : ''; ?>"
-                   style="<?php echo isset($errors['brithDate']) ? 'border:2px solid red;' : ''; ?>">
-        </label>
-        
-        <label>Пол:
-            <input type="radio" name="gender" value="male" <?php echo (isset($_COOKIE['saved_gender']) && $_COOKIE['saved_gender'] == 'male') ? 'checked' : ''; ?>>Мужской
-            <input type="radio" name="gender" value="female" <?php echo (isset($_COOKIE['saved_gender']) && $_COOKIE['saved_gender'] == 'female') ? 'checked' : ''; ?>>Женский
-        </label>
-        
-        <label>Любимый язык программирования: 
-            <select name="lang_id[]" multiple size="5" style="<?php echo isset($errors['lang_id']) ? 'border:2px solid red;' : ''; ?>">
-                <?php
-                $saved_lang = [];
-                if (isset($_COOKIE['saved_lang_id'])) {
-                    $saved_lang = json_decode($_COOKIE['saved_lang_id'], true);
-                }
-                ?>
-                <option value="1" <?php echo in_array('1', $saved_lang) ? 'selected' : ''; ?>>Pascal</option>
-                <option value="2" <?php echo in_array('2', $saved_lang) ? 'selected' : ''; ?>>C</option>
-                <option value="3" <?php echo in_array('3', $saved_lang) ? 'selected' : ''; ?>>C++</option>
-                <option value="4" <?php echo in_array('4', $saved_lang) ? 'selected' : ''; ?>>JavaScript</option>
-                <option value="5" <?php echo in_array('5', $saved_lang) ? 'selected' : ''; ?>>PHP</option>
-                <option value="6" <?php echo in_array('6', $saved_lang) ? 'selected' : ''; ?>>Python</option>
-                <option value="7" <?php echo in_array('7', $saved_lang) ? 'selected' : ''; ?>>Java</option>
-                <option value="8" <?php echo in_array('8', $saved_lang) ? 'selected' : ''; ?>>Haskel</option>
-                <option value="9" <?php echo in_array('9', $saved_lang) ? 'selected' : ''; ?>>Clojure</option>
-                <option value="10" <?php echo in_array('10', $saved_lang) ? 'selected' : ''; ?>>Prolog</option>
-                <option value="11" <?php echo in_array('11', $saved_lang) ? 'selected' : ''; ?>>Scala</option>
-                <option value="12" <?php echo in_array('12', $saved_lang) ? 'selected' : ''; ?>>Go</option>    
-            </select>
-        </label>
-        
-        <label>Биография:</label> 
-        <textarea name="bio"><?php echo isset($_COOKIE['saved_bio']) ? htmlspecialchars($_COOKIE['saved_bio']) : ''; ?></textarea>
-        
-        <div>
-            <input type="checkbox" name="contract" value="1">
-            С контрактом ознакомлен
-        </div>
-        
-        <button type="submit">Сохранить</button>
-    </form>
+        <!-- Вывод сообщений (ошибки, успех) -->
+        <?php if (!empty($messages)): ?>
+            <div class="messages">
+                <?php foreach ($messages as $msg): ?>
+                    <?= $msg ?>
+                <?php endforeach; ?>
+            </div>
+        <?php endif; ?>
+
+        <form method="post" action="index.php">
+            <!-- ФИО -->
+            <div class="form-group">
+                <label for="full_name">ФИО:</label>
+                <input type="text" id="full_name" name="full_name"
+                    value="<?= htmlspecialchars($values['full_name'] ?? '') ?>"
+                    <?= !empty($errors['full_name']) ? 'class="error"' : '' ?>>
+                <?php if (!empty($errors['full_name'])): ?>
+                    <span class="field-error">Некорректное ФИО</span>
+                <?php endif; ?>
+            </div>
+
+            <!-- Телефон -->
+            <div class="form-group">
+                <label for="phone">Телефон:</label>
+                <input type="tel" id="phone" name="phone"
+                    value="<?= htmlspecialchars($values['phone'] ?? '') ?>"
+                    <?= !empty($errors['phone']) ? 'class="error"' : '' ?>>
+                <?php if (!empty($errors['phone'])): ?>
+                    <span class="field-error">Некорректный телефон</span>
+                <?php endif; ?>
+            </div>
+
+            <!-- Email -->
+            <div class="form-group">
+                <label for="email">E-mail:</label>
+                <input type="email" id="email" name="email"
+                    value="<?= htmlspecialchars($values['email'] ?? '') ?>"
+                    <?= !empty($errors['email']) ? 'class="error"' : '' ?>>
+                <?php if (!empty($errors['email'])): ?>
+                    <span class="field-error">Некорректный email</span>
+                <?php endif; ?>
+            </div>
+
+            <!-- Дата рождения -->
+            <div class="form-group">
+                <label for="birth_date">Дата рождения:</label>
+                <input type="date" id="birth_date" name="birth_date"
+                    value="<?= htmlspecialchars($values['birth_date'] ?? '') ?>"
+                    <?= !empty($errors['birth_date']) ? 'class="error"' : '' ?>>
+                <?php if (!empty($errors['birth_date'])): ?>
+                    <span class="field-error">Некорректная дата</span>
+                <?php endif; ?>
+            </div>
+
+            <!-- Пол -->
+            <div class="form-group">
+                <label>Пол:</label>
+                <div class="radio-group">
+                    <label>
+                        <input type="radio" name="gender" value="male"
+                            <?= ($values['gender'] ?? '') === 'male' ? 'checked' : '' ?>
+                            <?= !empty($errors['gender']) ? 'class="error"' : '' ?>> Мужской
+                    </label>
+                    <label>
+                        <input type="radio" name="gender" value="female"
+                            <?= ($values['gender'] ?? '') === 'female' ? 'checked' : '' ?>
+                            <?= !empty($errors['gender']) ? 'class="error"' : '' ?>> Женский
+                    </label>
+                </div>
+                <?php if (!empty($errors['gender'])): ?>
+                    <span class="field-error">Выберите пол</span>
+                <?php endif; ?>
+            </div>
+
+            <!-- Любимые языки программирования -->
+            <div class="form-group">
+                <label for="languages">Любимые языки программирования (выберите один или несколько):</label>
+                <select id="languages" name="languages[]" multiple size="6"
+                    <?= !empty($errors['languages']) ? 'class="error"' : '' ?>>
+                    <?php foreach ($languages_from_db as $lang): ?>
+                        <option value="<?= htmlspecialchars($lang) ?>" <?= in_array($lang, $values['languages'] ?? []) ? 'selected' : '' ?>><?= htmlspecialchars($lang) ?></option>
+                    <?php endforeach; ?>
+                </select>
+                <?php if (!empty($errors['languages'])): ?>
+                    <span class="field-error">Выберите хотя бы один допустимый язык</span>
+                <?php endif; ?>
+            </div>
+
+            <!-- Биография -->
+            <div class="form-group">
+                <label for="biography">Биография:</label>
+                <textarea id="biography" name="biography" rows="6"
+                    <?= !empty($errors['biography']) ? 'class="error"' : '' ?>><?= htmlspecialchars($values['biography'] ?? '') ?></textarea>
+                <?php if (!empty($errors['biography'])): ?>
+                    <span class="field-error">Биография слишком длинная</span>
+                <?php endif; ?>
+            </div>
+
+            <!-- Чекбокс согласия -->
+            <div class="form-group checkbox">
+                <label>
+                    <input type="checkbox" name="contract_accepted" value="1"
+                        <?= !empty($values['contract_accepted']) ? 'checked' : '' ?>
+                        <?= !empty($errors['contract_accepted']) ? 'class="error"' : '' ?>>
+                    Я ознакомлен(а) с контрактом
+                </label>
+                <?php if (!empty($errors['contract_accepted'])): ?>
+                    <span class="field-error">Необходимо подтвердить согласие</span>
+                <?php endif; ?>
+            </div>
+
+            <div class="form-group">
+                <button type="submit">Сохранить</button>
+            </div>
+        </form>
+    </div>
 </body>
 </html>
