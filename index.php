@@ -99,8 +99,13 @@
         [PDO::ATTR_PERSISTENT => true, PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
 
     try {
-        $stmt = $db->prepare("INSERT INTO users (fio, phone, email, brithDate, gender, bio, contract) 
-                              VALUES (:fio, :phone, :email, :brithDate, :gender, :bio, :contract)");
+        // Генерируем значения ДО использования
+        $defaultLogin = 'user_' . uniqid();
+        $defaultPass = password_hash(uniqid(), PASSWORD_DEFAULT);
+        
+        // В SQL теперь 9 полей (добавлены userLogin и userPass)
+        $stmt = $db->prepare("INSERT INTO users (fio, phone, email, brithDate, gender, bio, contract, userLogin, userPass) 
+                              VALUES (:fio, :phone, :email, :brithDate, :gender, :bio, :contract, :userLogin, :userPass)");
         $stmt->execute([
             ':fio' => $_POST['fio'],
             ':phone' => $_POST['phone'],
@@ -109,8 +114,8 @@
             ':gender' => $_POST['gender'],  
             ':bio' => $_POST['bio'],
             ':contract' => isset($_POST['contract']) ? 1 : 0,
-            ':userLogin' => $defaultLogin,      // ← дефолтное значение
-            ':userPass' => $defaultPass         // ← дефолтное значение
+            ':userLogin' => $defaultLogin,
+            ':userPass' => $defaultPass
         ]);
         
         $user_id = $db->lastInsertId();
